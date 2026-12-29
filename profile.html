@@ -1,0 +1,130 @@
+<!doctype html><html lang="id"><head><meta name="theme-color" content="#147d69"><meta name="application-name" content="DAPUR HYRA"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png"><link rel="apple-touch-icon" href="assets/images/icon-192.png"><script defer src="pwa-register.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profil — DAPUR HYRA</title><link rel="stylesheet" href="assets/css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/supabase-client.js"></script></head><body class="hyra-profile-page">
+<header class="g-subhead"><a href="index.html" aria-label="Kembali">‹</a><b>Profil Saya</b><span></span></header>
+<main class="g-wrap hyra-profile-wrap">
+<section class="hyra-profile-hero">
+  <div class="hyra-profile-orb"></div>
+  <div class="hyra-profile-top"><span class="hyra-kicker">AKUN DAPUR HYRA</span><span class="hyra-live-dot">AKUN</span></div>
+  <div class="hyra-avatar-area">
+    <div class="hyra-avatar" id="profileAvatar"><span>H</span></div>
+    <label class="hyra-avatar-edit" for="avatarInput" aria-label="Ubah foto">＋</label>
+    <input id="avatarInput" type="file" accept="image/*" hidden>
+  </div>
+  <h1 id="profileDisplayName">Selamat datang</h1>
+  <p id="profileDisplayPhone">Masuk untuk mengelola akun pelanggan</p>
+  <div class="hyra-profile-status" id="profileStatus">Memeriksa sesi akun…</div>
+</section>
+<section class="hyra-profile-panel" id="profileLoginPanel">
+  <div class="hyra-panel-icon">↗</div><div><h2>Akun pelanggan</h2><p>Masuk untuk menyimpan keranjang dan melihat riwayat belanja di semua perangkat.</p></div>
+  <a class="g-button g-wide" href="customer-auth.html">Masuk / Daftar pelanggan</a>
+</section>
+<section class="hyra-profile-panel" id="profileEditPanel" hidden>
+  <div class="hyra-section-heading"><div><span class="hyra-kicker">DATA PRIBADI</span><h2>Informasi profil</h2></div><span class="hyra-edit-mark">✦</span></div>
+  <form id="profileEditForm" class="hyra-profile-form">
+    <label>Nama lengkap<input id="editFullName" type="text" maxlength="80" required placeholder="Nama kamu"></label>
+    <label>Nomor HP<input id="editPhone" type="tel" inputmode="numeric" maxlength="18" required placeholder="08xxxxxxxxxx"></label>
+    <button class="g-button g-wide" id="saveProfileBtn" type="submit">Simpan perubahan</button>
+    <p class="hyra-profile-message" id="profileMessage" aria-live="polite"></p>
+  </form>
+  <button class="hyra-logout-button" id="profileLogout" type="button"><span>↪</span> Keluar dari akun</button>
+</section>
+<section class="hyra-profile-panel hyra-store-panel">
+  <span class="hyra-kicker">TENTANG TOKO</span><h2 id="storeTitle">HYRASTORE</h2><p id="storeGreeting" class="hyra-muted">Selamat datang di HYRASTORE.</p>
+  <div class="hyra-profile-line"></div><h3 id="aboutHeading">Tentang HYRASTORE</h3><p id="aboutText">Kami menyediakan pilihan produk berkualitas untuk kebutuhan sehari-hari. Terima kasih telah berbelanja di HYRASTORE.</p>
+  <h3>Informasi pelanggan</h3><p id="serviceText" class="hyra-muted">Jika ada pertanyaan mengenai produk atau pesanan, silakan hubungi kami.</p>
+  <div class="hyra-wa-row"><div><span class="hyra-kicker">BUTUH BANTUAN?</span><h3>Hubungi HYRASTORE</h3><p id="waDisplay">Nomor WhatsApp belum tersedia.</p></div><a id="waLink" href="#" hidden aria-label="Chat WhatsApp">↗</a></div>
+</section>
+<p class="hyra-admin-shortcut"><a href="admin/dashboard.html" id="adminLink">Panel admin <span>↗</span></a></p>
+</main>
+<nav class="g-bottom" aria-label="Navigasi utama">
+<a href="index.html" class="nav-home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></span><small>Beranda</small></a>
+<a href="categories.html" class="nav-categories"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><small>Kategori</small></a>
+<a href="cart.html" class="g-basket"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg></span><i data-cart-count>0</i><small>Keranjang</small></a>
+<a href="orders.html" class="nav-orders"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 7h10M7 11h10M7 15h10M7 19h10M4 3h.01M4 7h.01M4 11h.01M4 15h.01M4 19h.01"/></svg></span><small>Pesanan</small></a>
+<a href="profile.html" class="nav-profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c.5-4.3 3.2-6.5 8-6.5s7.5 2.2 8 6.5z"/></svg></span><small>Profil</small></a>
+</nav>
+<script>
+(async()=>{
+ const db=window.hyraDb;
+ const $=id=>document.getElementById(id);
+ const setText=(id,value)=>{if(value!==undefined&&value!==null&&value!=='')$(id).textContent=value};
+ const phoneClean=v=>String(v||'').replace(/\\D/g,'');
+ const initials=name=>String(name||'H').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ function showAvatar(url,name){
+   const box=$('profileAvatar');box.innerHTML='';
+   if(url){const img=document.createElement('img');img.src=url;img.alt='Foto profil';box.appendChild(img);}
+   else {const span=document.createElement('span');span.textContent=initials(name);box.appendChild(span);}
+ }
+ try{
+  if(!db){$('profileStatus').textContent='Layanan akun belum terhubung';return;}
+  const {data:{session}}=await db.auth.getSession();
+  const loginPanel=$('profileLoginPanel'),editPanel=$('profileEditPanel');
+  if(session?.user){
+    const user=session.user;
+    const {data:p,error}=await db.from('profiles').select('full_name,phone,is_active,role').eq('id',user.id).maybeSingle();
+    if(error)throw error;
+    if(p?.is_active===false){await db.auth.signOut();$('profileStatus').textContent='Akun sedang dinonaktifkan';return;}
+    loginPanel.hidden=true;editPanel.hidden=false;
+    const name=p?.full_name||user.user_metadata?.full_name||'Pelanggan HYRASTORE';
+    const phone=p?.phone||user.user_metadata?.phone||'';
+    setText('profileDisplayName',name);setText('profileDisplayPhone',phone);
+    $('profileStatus').textContent=p?.role==='admin'?'ADMINISTRATOR':'PELANGGAN AKTIF';
+    $('editFullName').value=name;$('editPhone').value=phone;
+    showAvatar(p?.avatar_url||user.user_metadata?.avatar_url,name);
+    $('profileEditForm').addEventListener('submit',async e=>{
+      e.preventDefault();const btn=$('saveProfileBtn');btn.disabled=true;$('profileMessage').textContent='Menyimpan profil…';
+      try{
+       const full_name=$('editFullName').value.trim(),phoneValue=phoneClean($('editPhone').value);
+       if(phoneValue.length<9||phoneValue.length>15)throw new Error('Nomor HP tidak valid.');
+       const {error:updateError}=await db.from('profiles').update({full_name,phone:phoneValue}).eq('id',user.id);
+       if(updateError)throw updateError;
+       const {error:metaError}=await db.auth.updateUser({data:{full_name,phone:phoneValue}});
+       if(metaError)throw metaError;
+       setText('profileDisplayName',full_name);setText('profileDisplayPhone',phoneValue);showAvatar(user.user_metadata?.avatar_url,full_name);
+       $('profileMessage').textContent='Profil berhasil diperbarui.';
+      }catch(err){$('profileMessage').textContent=err.message||'Gagal menyimpan profil.';}
+      finally{btn.disabled=false;}
+    });
+    $('avatarInput').addEventListener('change',async()=>{
+      const file=$('avatarInput').files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){ $('profileMessage').textContent='Pilih file gambar.';return;}
+      if(file.size>5*1024*1024){$('profileMessage').textContent='Ukuran foto maksimal 5 MB.';return;}
+      $('profileMessage').textContent='Mengunggah foto…';
+      try{
+       const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+       const path=user.id+'/'+Date.now()+'.'+ext;
+       const bucket=db.storage.from('hyrastore-images');
+       const {error:uploadError}=await bucket.upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+       if(uploadError){
+         if(/bucket not found/i.test(uploadError.message||''))throw new Error('Bucket hyrastore-images belum dibuat. Jalankan SQL STORAGE-PROFILE-PHOTO.sql di Supabase.');
+         if(/row-level security|policy|permission|not authorized/i.test(uploadError.message||''))throw new Error('Izin upload Storage belum aktif. Jalankan SQL STORAGE-PROFILE-PHOTO.sql di Supabase.');
+         throw uploadError;
+       }
+       const {data:publicData}=bucket.getPublicUrl(path);
+       const avatarUrl=publicData?.publicUrl;
+       if(!avatarUrl)throw new Error('URL foto tidak berhasil dibuat. Periksa pengaturan bucket.');
+       const {error:metaError}=await db.auth.updateUser({data:{avatar_url:avatarUrl}});
+       if(metaError)throw metaError;
+       const {error:profileError}=await db.from('profiles').update({avatar_url:avatarUrl}).eq('id',user.id);
+       if(profileError && !/avatar_url/i.test(profileError.message||''))console.warn('URL foto tidak tersimpan ke profiles:',profileError.message);
+       showAvatar(avatarUrl,$('editFullName').value);$('profileMessage').textContent='Foto profil berhasil diunggah dan disimpan.';
+      }catch(err){$('profileMessage').textContent='Foto gagal diunggah: '+(err.message||'Periksa bucket hyrastore-images.');}
+    });
+    $('profileLogout').addEventListener('click',async()=>{
+      const btn=$('profileLogout');btn.disabled=true;
+      const {error}=await db.auth.signOut();if(error){btn.disabled=false;$('profileMessage').textContent=error.message;return;}
+      location.href='profile.html';
+    });
+  }else{
+    $('profileStatus').textContent='BELUM LOGIN';showAvatar('', 'HYRASTORE');
+  }
+  const {data:settings,error:settingsError}=await db.from('store_settings').select('setting_key,setting_value').in('setting_key',['store_profile','store_whatsapp']).eq('is_public',true);
+  if(!settingsError){
+   const rows=Object.fromEntries((settings||[]).map(x=>[x.setting_key,x.setting_value]));const s=rows.store_profile||{};
+   setText('storeTitle',s.store_name||'HYRASTORE');setText('storeGreeting',s.greeting||'Selamat datang di HYRASTORE.');
+   setText('aboutHeading',s.about_heading||'Tentang HYRASTORE');setText('aboutText',s.about_text||'Kami menyediakan pilihan produk berkualitas untuk kebutuhan sehari-hari. Terima kasih telah berbelanja di HYRASTORE.');
+   setText('serviceText',s.service_text||'Jika ada pertanyaan mengenai produk atau pesanan, silakan hubungi kami.');
+   const wa=String(rows.store_whatsapp?.phone||'').replace(/\\D/g,'');if(wa){$('waDisplay').textContent='+'+wa;$('waLink').href='https://wa.me/'+wa;$('waLink').hidden=false;}
+  }
+ }catch(err){console.error('Profil HYRASTORE:',err);$('profileStatus').textContent='Profil belum dapat dimuat';$('profileMessage').textContent=err.message||'Terjadi kesalahan memuat profil.';}
+})();
+</script></body></html>
