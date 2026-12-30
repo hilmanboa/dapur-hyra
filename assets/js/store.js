@@ -53,8 +53,10 @@ function openQuickChoice(id){
 function closeQuickChoice(){const m=$('#quickChoice');if(m)m.hidden=true;document.body.classList.remove('hyra-choice-open');}
 function add(id,variant='',size='',qty=1){let p=product(id),v=p?.variants?.find(x=>x.name===variant&&x.size===size),stock=Number(v?.stock??p?.stock??0);if(!p||stock<=0)return toast('Stok produk habis');let key=[id,variant,size].join('|'),line=cart.find(x=>x.key===key);if(line)line.qty=Math.min(stock,line.qty+qty);else cart.push({key,id:String(id),variant,size,qty:Math.min(stock,qty)});saveCart();count();toast('Berhasil ditambahkan ke keranjang');}
 function total(){return cart.reduce((a,l)=>a+linePrice(l)*l.qty,0)}
+let activePromo=null;const promoKey='hyra_active_promo';function promoDiscount(){return activePromo?cart.reduce((sum,l)=>sum+Math.min(linePrice(l),Number(activePromo.discount_per_unit||5000))*l.qty,0):0;}function discountedTotal(){return Math.max(0,total()-promoDiscount());}function readSavedPromo(){try{activePromo=JSON.parse(localStorage.getItem(promoKey)||'null')}catch{activePromo=null;}}
+async function applyPromoCode(raw){const code=String(raw||'').trim().toUpperCase();if(!code)return toast('Masukkan kode promo terlebih dahulu');if(!db)return toast('Koneksi promo belum tersedia');const {data,error}=await db.from('promo_codes').select('code,reseller_name,discount_per_unit,is_active').eq('code',code).eq('is_active',true).maybeSingle();if(error){console.error(error);return toast('Promo belum siap. Admin perlu menjalankan SQL promo.');}if(!data)return toast('Kode promo tidak valid atau tidak aktif');activePromo=data;localStorage.setItem(promoKey,JSON.stringify(data));renderCart();toast('Kode '+code+' berhasil digunakan');}
 function renderCart(){let el=$('#cartItems');if(!el)return;cart=cart.filter(l=>product(l.id));el.innerHTML=cart.map(l=>{let p=product(l.id);return `<article class="cart-line"><div class="cart-pic">${img(p)}</div><div class="cart-detail"><b>${p.name}</b><small>${l.variant||''} ${l.size||''}</small><strong>${money(linePrice(l)*l.qty)}</strong><div class="stepper"><button data-change="${l.key}" data-step="-1">−</button><span>${l.qty}</span><button data-change="${l.key}" data-step="1">+</button><button class="remove" data-remove="${l.key}">Hapus</button></div></div></article>`}).join('')||'<div class="empty-cart"><span>🛒</span><b>Keranjang masih kosong</b><a class="g-button" href="index.html">Mulai belanja</a></div>';
-if($('#subtotal'))$('#subtotal').textContent=money(total());if($('#cartGrand'))$('#cartGrand').textContent=money(total());
+if($('#subtotal'))$('#subtotal').textContent=money(total());if($('#cartGrand'))$('#cartGrand').textContent=money(discountedTotal());const drow=$('#promoDiscountRow');if(drow){drow.hidden=!activePromo;$('#promoDiscount').textContent='-'+money(promoDiscount());}const pm=$('#promoMessage');if(pm)pm.textContent=activePromo?'Kode '+activePromo.code+' · Reseller '+activePromo.reseller_name+' aktif':'Diskon Rp5.000 untuk setiap unit produk.';const pi=$('#promoInput');if(pi&&activePromo)pi.value=activePromo.code;const applyBtn=$('#applyPromo');if(applyBtn)applyBtn.onclick=()=>applyPromoCode($('#promoInput')?.value);
 el.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>{let l=cart.find(x=>x.key===b.dataset.change),p=product(l.id);l.qty+=Number(b.dataset.step);if(l.qty<=0)cart=cart.filter(x=>x!==l);else l.qty=Math.min(l.qty,lineStock(l));saveCart();renderCart();count()});
 el.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.key!==b.dataset.remove);saveCart();renderCart();count()});}
 function detail(){
@@ -172,6 +174,7 @@ function detail(){
  $('#sheetBuyNow').onclick=()=>{$('#detailAdd').dataset.mode='buy';completePurchase();};
 }
 async function checkout(){
+ readSavedPromo();
  let summary=$('#checkoutItems');if(!summary)return;
  const {data:{user}}=await db.auth.getUser();
  if(!user){location.href='customer-auth.html?next=checkout.html';return;}
@@ -179,8 +182,19 @@ async function checkout(){
  const fmt=v=>money(Number(v||0));
  const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function drawSummary(){
-  summary.innerHTML=cart.map(l=>{let p=product(l.id);return `<div class="summary-line"><span>${escapeHtml(p.name)} × ${l.qty}</span><b>${fmt(p.price*l.qty)}</b></div>`}).join('');
-  $('#checkoutTotal').textContent=fmt(total());
+  const subtotal=total();
+  const discount=promoDiscount();
+  const delivery=0;
+  summary.innerHTML=cart.map(l=>{
+   const p=product(l.id),unit=linePrice(l);
+   return `<div class="summary-line"><span>${escapeHtml(p.name)} × ${l.qty}</span><b>${fmt(unit*l.qty)}</b></div>`;
+  }).join('');
+  summary.innerHTML+=`<div class="g-summary-row"><span>Subtotal</span><b>${fmt(subtotal)}</b></div>`;
+  if(activePromo){
+   summary.innerHTML+=`<div class="g-summary-row hyra-checkout-discount"><span>Diskon reseller ${escapeHtml(activePromo.reseller_name||activePromo.code)}</span><b>−${fmt(discount)}</b></div>`;
+  }
+  $('#deliveryFee').textContent=fmt(delivery);
+  $('#checkoutTotal').textContent=fmt(Math.max(0,subtotal-discount)+delivery);
  }
  function ensurePaymentModal(){
   let modal=$('#hyraPaymentModal');if(modal)return modal;
@@ -233,8 +247,8 @@ async function checkout(){
   const btn=$('#placeOrder'),original=btn.innerHTML;btn.disabled=true;btn.textContent='Memproses pesanan…';
   try{
    const {data:{user:currentUser}}=await db.auth.getUser();
-   const itemSnapshot=cart.map(l=>{const p=product(l.id);return {name:p.name,variant:l.variant,size:l.size,qty:l.qty,price:linePrice(l),subtotal:linePrice(l)*l.qty};});
-   const {data:order,error}=await db.rpc('hyra_create_order',{p_customer_name:name,p_customer_phone:phone,p_delivery_address:address,p_delivery_method:'regular',p_delivery_fee:0,p_items:cart.map(l=>({product_id:l.id,quantity:l.qty,variant:l.variant||'',size:l.size||'',variant_id:lineVariant(l)?.id||null}))});
+   const itemSnapshot=cart.map(l=>{const p=product(l.id);const original=linePrice(l),discount=activePromo?Math.min(original,Number(activePromo.discount_per_unit||5000)):0;return {name:p.name,variant:l.variant,size:l.size,qty:l.qty,price:original-discount,originalPrice:original,subtotal:(original-discount)*l.qty};});
+   const {data:order,error}=await db.rpc('hyra_create_order',{p_customer_name:name,p_customer_phone:phone,p_delivery_address:address,p_delivery_method:'regular',p_delivery_fee:0,p_items:cart.map(l=>({product_id:l.id,quantity:l.qty,variant:l.variant||'',size:l.size||'',variant_id:lineVariant(l)?.id||null})),p_promo_code:activePromo?.code||null});
    if(error)throw error;
    const orderNo=order.order_number||order.id,paymentLabel=method.name;
    if(order.id)await db.from('orders').update({payment_method:paymentLabel}).eq('id',order.id);
@@ -243,9 +257,9 @@ async function checkout(){
    const lines=itemSnapshot.map(x=>`*${x.name}${x.variant?' — '+x.variant:''}${x.size?' ('+x.size+')':''}*\n- Jumlah: ${x.qty} x ${fmt(x.price)} = ${fmt(x.subtotal)}`).join('\n\n');
    const waSettings=await db.from('store_settings').select('setting_value').eq('setting_key','store_whatsapp').maybeSingle();
    let wa=String(waSettings.data?.setting_value?.phone||'085161231424').replace(/\D/g,'');if(wa.startsWith('0'))wa='62'+wa.slice(1);
-   const greeting='Hallo Dapur Doa Umi x Risoles Hyra, Saya Mau Pesan:\n\n'+lines+'\n\n*Total Pembayaran: '+fmt(totalAmount)+'*\n*Metode Pembayaran: '+paymentLabel+'*\n\nNama: '+name+'\nNo. WhatsApp: '+phone+'\nAlamat: '+address+'\nNo. Pesanan: '+orderNo+'\n\nMohon konfirmasi pesanan saya. Terima kasih.';
-   localStorage.setItem('hyra_last_order',JSON.stringify({id:orderNo,total:totalAmount,name,phone,address,payment:paymentLabel,items:itemSnapshot}));
-   cart=[];saveCart();await db.from('cart_items').delete().eq('customer_id',currentUser.id);
+   const greeting='Hallo Dapur HYRA, Saya Mau Pesan:\n\n'+lines+(activePromo?'\n\n*Kode Promo: '+activePromo.code+' ('+activePromo.reseller_name+')*\n*Diskon: '+fmt(Number(order.discount_amount||promoDiscount()) )+'*':'')+'\n\n*Total Pembayaran: '+fmt(totalAmount)+'*\n*Metode Pembayaran: '+paymentLabel+'*\n\nNama: '+name+'\nNo. WhatsApp: '+phone+'\nAlamat: '+address+'\nNo. Pesanan: '+orderNo+'\n\nMohon konfirmasi pesanan saya. Terima kasih.';
+   localStorage.setItem('hyra_last_order',JSON.stringify({id:orderNo,total:totalAmount,name,phone,address,payment:paymentLabel,items:itemSnapshot,promo:activePromo?.code||null,discount:Number(order.discount_amount||promoDiscount())}));
+   activePromo=null;localStorage.removeItem(promoKey);cart=[];saveCart();await db.from('cart_items').delete().eq('customer_id',currentUser.id);
    location.href='https://wa.me/'+wa+'?text='+encodeURIComponent(greeting);
   }catch(error){console.error(error);toast('Pesanan gagal: '+(error.message||error));btn.disabled=false;btn.innerHTML=original;}
  }

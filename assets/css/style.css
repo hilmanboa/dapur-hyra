@@ -1077,3 +1077,12 @@ body[data-page="cart"] .g-subhead > a:first-child{font-size:24px;line-height:1}
  .hyra-orders-admin .hyra-order-compact .hyra-order-compact-foot{align-items:flex-start;flex-direction:column;gap:7px}
  .hyra-orders-admin .hyra-order-compact .hyra-order-compact-foot>div{width:100%;flex-direction:row;flex-wrap:wrap}
 }
+
+.g-promo-code{display:grid;gap:9px}.g-promo-entry{display:flex;gap:8px;align-items:center}.g-promo-entry input{min-width:0;flex:1;border:1px solid #e6e9df;border-radius:10px;background:#fffefa;padding:11px 12px;font-size:11px;color:#35443b;outline-color:#159b7c}.g-promo-entry button{padding:10px 15px;border-radius:10px;background:#e9f2e9}.g-promo-message{margin:8px 0 4px;color:#718b78;font-size:10px}
+
+/* DAPUR HYRA V16 — checkout promo summary */
+.g-checkout #checkoutItems .summary-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13px;color:#35443b}
+.g-checkout #checkoutItems .summary-line b{font-weight:600;white-space:nowrap}
+.g-checkout #checkoutItems .g-summary-row{padding:9px 0;font-size:12px}
+.g-checkout #checkoutItems .hyra-checkout-discount{color:#168b70}
+.g-checkout #checkoutItems .hyra-checkout-discount b{color:#168b70}
