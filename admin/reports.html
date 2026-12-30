@@ -8,15 +8,22 @@
 .report-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:separate;border-spacing:0}
 .report-table th,.report-table td{padding:10px 6px;font-size:clamp(9px,2.65vw,12px);line-height:1.35;overflow-wrap:anywhere;vertical-align:top}
 .report-table th{font-size:clamp(8px,2.35vw,10px);letter-spacing:-.15px}
-.report-table th:nth-child(1),.report-table td:nth-child(1){width:19%}
-.report-table th:nth-child(2),.report-table td:nth-child(2){width:25%}
-.report-table th:nth-child(3),.report-table td:nth-child(3){width:11%}
-.report-table th:nth-child(4),.report-table td:nth-child(4){width:24%}
-.report-table th:nth-child(5),.report-table td:nth-child(5){width:21%}
+.report-table th:nth-child(1),.report-table td:nth-child(1){width:17%}
+.report-table th:nth-child(2),.report-table td:nth-child(2){width:22%}
+.report-table th:nth-child(3),.report-table td:nth-child(3){width:13%}
+.report-table th:nth-child(4),.report-table td:nth-child(4){width:10%}
+.report-table th:nth-child(5),.report-table td:nth-child(5){width:20%}
+.report-table th:nth-child(6),.report-table td:nth-child(6){width:18%}
 .report-table td.num,.report-table th.num{text-align:center;white-space:normal}
 .report-status{font-size:9px;padding:4px 5px;white-space:normal;line-height:1.2}
 .report-product-lines{display:grid;gap:4px}
 .report-product-lines span{display:block}
+.report-table.report-category-pivot{min-width:0!important;table-layout:fixed}
+.report-table.report-category-pivot th:nth-child(1),.report-table.report-category-pivot td:nth-child(1){width:16%}
+.report-table.report-category-pivot th:nth-child(2),.report-table.report-category-pivot td:nth-child(2){width:22%}
+.report-table.report-category-pivot th:nth-child(n+3):nth-last-child(n+3),.report-table.report-category-pivot td:nth-child(n+3):nth-last-child(n+3){width:auto;text-align:center}
+.report-table.report-category-pivot th:nth-last-child(2),.report-table.report-category-pivot td:nth-last-child(2){width:19%;text-align:right}
+.report-table.report-category-pivot th:last-child,.report-table.report-category-pivot td:last-child{width:15%}
 .report-buyer-cell{font-weight:650}
 @media(max-width:600px){
  .report-summary{gap:7px}
@@ -26,6 +33,17 @@
  .report-table th,.report-table td{padding:9px 4px;font-size:10px}
  .report-status{font-size:8px;padding:3px 4px}
 }
+
+/* V18: urutan ukuran global dan nama pembeli yang membungkus rapi */
+.report-table th:nth-child(1),.report-table td:nth-child(1){width:20%}
+.report-table th:nth-child(2),.report-table td:nth-child(2){width:23%}
+.report-table th:nth-child(3),.report-table td:nth-child(3){width:12%}
+.report-table th:nth-child(4),.report-table td:nth-child(4){width:9%}
+.report-table th:nth-child(5),.report-table td:nth-child(5){width:18%}
+.report-table th:nth-child(6),.report-table td:nth-child(6){width:18%}
+.report-table td.report-buyer-cell{white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto;min-width:0}
+.report-table td{overflow-wrap:anywhere}
+.report-table td .report-product-lines{min-width:0;overflow-wrap:anywhere}
 </style></head><body class="admin-shell" data-admin="reports">
 <aside class="admin-sidebar"><a class="logo" href="../index.html"><img class="logo-mark" src="../assets/images/dapur-hyra-mascot.png" alt="Dapur Hyra"><span>HYRASTORE<small>PANEL ADMIN</small></span></a><div class="side-label">RUANG KERJA</div><nav class="side-nav"><a href="dashboard.html"><span class="side-icon">▦</span>Ringkasan</a><a href="products.html"><span class="side-icon">◇</span>Produk</a><a href="orders.html"><span class="side-icon">▤</span>Pesanan</a><a href="categories.html"><span class="side-icon">⌂</span>Kategori</a><a href="customers.html"><span class="side-icon">♙</span>Pelanggan</a><a href="inventory.html"><span class="side-icon">▧</span>Stok</a><a class="active" href="reports.html"><span class="side-icon">▥</span>Laporan</a><a href="payments.html"><span class="side-icon">◈</span>Pembayaran</a><a href="banners.html"><span class="side-icon">▱</span>Banner</a><a href="settings.html"><span class="side-icon">⚙</span>Pengaturan</a></nav><div class="sidebar-bottom"><a class="side-nav" href="../index.html">↗ Lihat toko</a><p class="muted small">SUPABASE CLOUD</p></div></aside>
 <main class="admin-main"><div class="mobile-admin-header"><a class="logo" href="dashboard.html"><img class="logo-mark" src="../assets/images/dapur-hyra-mascot.png" alt="Dapur Hyra"><span>HYRASTORE<small>PANEL ADMIN</small></span></a><a class="text-link" href="../index.html">Lihat toko ↗</a></div><header class="admin-top"><div><span class="eyebrow">RUANG KERJA ADMIN</span><h1>Laporan penjualan</h1><p>Rincian pembeli dan rekap penjualan berdasarkan kategori produk.</p></div><div class="admin-actions"><span class="status">● Supabase</span><button class="btn btn-outline" id="refreshReport" type="button">Muat ulang</button></div></header>
