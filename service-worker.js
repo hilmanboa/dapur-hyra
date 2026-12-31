@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dapur-hyra-shell-v13';
+const CACHE_NAME = 'dapur-hyra-shell-v15';
 const APP_SHELL = [
   './', './index.html', './categories.html', './cart.html', './orders.html',
   './profile.html', './login.html', './customer-auth.html', './manifest.webmanifest',

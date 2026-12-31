@@ -3,21 +3,30 @@
 <main class="g-wrap hyra-profile-wrap">
 <section class="hyra-profile-hero">
   <div class="hyra-profile-orb"></div>
-  <div class="hyra-profile-top"><span class="hyra-kicker">AKUN DAPUR HYRA</span><span class="hyra-live-dot">AKUN</span></div>
   <div class="hyra-avatar-area">
-    <div class="hyra-avatar" id="profileAvatar"><span>H</span></div>
-    <label class="hyra-avatar-edit" for="avatarInput" aria-label="Ubah foto">＋</label>
+    <div class="hyra-avatar" id="profileAvatar"><img src="assets/images/icon-192.png" alt="Maskot Dapur Hyra"></div>
+    <label class="hyra-avatar-edit" id="avatarEditControl" for="avatarInput" aria-label="Ubah foto" hidden>＋</label>
     <input id="avatarInput" type="file" accept="image/*" hidden>
   </div>
   <h1 id="profileDisplayName">Selamat datang</h1>
-  <p id="profileDisplayPhone">Masuk untuk mengelola akun pelanggan</p>
+  <p class="hyra-profile-phone" id="profileDisplayPhone" hidden></p>
   <div class="hyra-profile-status" id="profileStatus">Memeriksa sesi akun…</div>
 </section>
-<section class="hyra-profile-panel" id="profileLoginPanel">
+<section class="hyra-profile-menu" id="profileMenu" aria-label="Menu profil">
+  <button class="hyra-profile-menu-item" type="button" data-profile-view="account">
+    <span class="hyra-menu-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c.5-4.3 3.2-6.5 8-6.5s7.5 2.2 8 6.5"/></svg></span><span class="hyra-menu-copy"><strong>Akun</strong><small>Edit nama, nomor HP, dan foto profil</small></span><span class="hyra-menu-arrow">›</span>
+  </button>
+  <button class="hyra-profile-menu-item" type="button" data-profile-view="store">
+    <span class="hyra-menu-symbol">✿</span><span class="hyra-menu-copy"><strong>Tentang Toko</strong><small>Kenali Dapur Hyra dan layanan kami</small></span><span class="hyra-menu-arrow">›</span>
+  </button>
+</section>
+<section class="hyra-profile-panel" id="profileLoginPanel" hidden>
+  <button class="hyra-profile-back" type="button" data-profile-back>← Kembali ke Profil</button>
   <div class="hyra-panel-icon">↗</div><div><h2>Akun pelanggan</h2><p>Masuk untuk menyimpan keranjang dan melihat riwayat belanja di semua perangkat.</p></div>
   <a class="g-button g-wide" href="customer-auth.html">Masuk / Daftar pelanggan</a>
 </section>
 <section class="hyra-profile-panel" id="profileEditPanel" hidden>
+  <button class="hyra-profile-back" type="button" data-profile-back>← Kembali ke Profil</button>
   <div class="hyra-section-heading"><div><span class="hyra-kicker">DATA PRIBADI</span><h2>Informasi profil</h2></div><span class="hyra-edit-mark">✦</span></div>
   <form id="profileEditForm" class="hyra-profile-form">
     <label>Nama lengkap<input id="editFullName" type="text" maxlength="80" required placeholder="Nama kamu"></label>
@@ -27,11 +36,12 @@
   </form>
   <button class="hyra-logout-button" id="profileLogout" type="button"><span>↪</span> Keluar dari akun</button>
 </section>
-<section class="hyra-profile-panel hyra-store-panel">
+<section class="hyra-profile-panel hyra-store-panel" id="profileStorePanel" hidden>
+  <button class="hyra-profile-back" type="button" data-profile-back>← Kembali ke Profil</button>
   <span class="hyra-kicker">TENTANG TOKO</span><h2 id="storeTitle">HYRASTORE</h2><p id="storeGreeting" class="hyra-muted">Selamat datang di HYRASTORE.</p>
   <div class="hyra-profile-line"></div><h3 id="aboutHeading">Tentang HYRASTORE</h3><p id="aboutText">Kami menyediakan pilihan produk berkualitas untuk kebutuhan sehari-hari. Terima kasih telah berbelanja di HYRASTORE.</p>
   <h3>Informasi pelanggan</h3><p id="serviceText" class="hyra-muted">Jika ada pertanyaan mengenai produk atau pesanan, silakan hubungi kami.</p>
-  <div class="hyra-wa-row"><div><span class="hyra-kicker">BUTUH BANTUAN?</span><h3>Hubungi HYRASTORE</h3><p id="waDisplay">Nomor WhatsApp belum tersedia.</p></div><a id="waLink" href="#" hidden aria-label="Chat WhatsApp">↗</a></div>
+  <div class="hyra-wa-row"><div><span class="hyra-kicker">BUTUH BANTUAN?</span><h3 id="storeContactHeading">Hubungi HYRASTORE</h3><p id="waDisplay">Nomor WhatsApp belum tersedia.</p></div><a id="waLink" href="#" hidden aria-label="Chat WhatsApp">↗</a></div>
 </section>
 <p class="hyra-admin-shortcut"><a href="admin/dashboard.html" id="adminLink">Panel admin <span>↗</span></a></p>
 </main>
@@ -46,13 +56,26 @@
 (async()=>{
  const db=window.hyraDb;
  const $=id=>document.getElementById(id);
- const setText=(id,value)=>{if(value!==undefined&&value!==null&&value!=='')$(id).textContent=value};
+ const setText=(id,value)=>{const el=$(id);if(el&&value!==undefined&&value!==null&&value!=='')el.textContent=value};
+ const menu=$('profileMenu'),loginPanel=$('profileLoginPanel'),editPanel=$('profileEditPanel'),storePanel=$('profileStorePanel');
+ function showProfileView(view){
+   menu.hidden=!!view;loginPanel.hidden=true;editPanel.hidden=view!=='account';storePanel.hidden=view!=='store';
+   if(!view)menu.hidden=false;
+   window.scrollTo({top:0,behavior:'smooth'});
+ }
+ document.querySelectorAll('[data-profile-view]').forEach(btn=>btn.addEventListener('click',()=>{
+   const view=btn.dataset.profileView;
+   if(view==='account' && !window.__hyraProfileLoggedIn){loginPanel.hidden=false;menu.hidden=true;editPanel.hidden=true;storePanel.hidden=true;window.scrollTo({top:0,behavior:'smooth'});return;}
+   showProfileView(view);
+ }));
+ document.querySelectorAll('[data-profile-back]').forEach(btn=>btn.addEventListener('click',()=>showProfileView('')));
+
  const phoneClean=v=>String(v||'').replace(/\\D/g,'');
  const initials=name=>String(name||'H').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
  function showAvatar(url,name){
    const box=$('profileAvatar');box.innerHTML='';
    if(url){const img=document.createElement('img');img.src=url;img.alt='Foto profil';box.appendChild(img);}
-   else {const span=document.createElement('span');span.textContent=initials(name);box.appendChild(span);}
+   else {const img=document.createElement('img');img.src='assets/images/icon-192.png';img.alt='Maskot Dapur Hyra';box.appendChild(img);}
  }
  try{
   if(!db){$('profileStatus').textContent='Layanan akun belum terhubung';return;}
@@ -63,13 +86,15 @@
     const {data:p,error}=await db.from('profiles').select('full_name,phone,is_active,role').eq('id',user.id).maybeSingle();
     if(error)throw error;
     if(p?.is_active===false){await db.auth.signOut();$('profileStatus').textContent='Akun sedang dinonaktifkan';return;}
-    loginPanel.hidden=true;editPanel.hidden=false;
-    const name=p?.full_name||user.user_metadata?.full_name||'Pelanggan HYRASTORE';
+    window.__hyraProfileLoggedIn=true;$('avatarEditControl').hidden=false;loginPanel.hidden=true;editPanel.hidden=true;storePanel.hidden=true;menu.hidden=false;
+    let profileAvatarUrl=user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
+    try{const avatarResult=await db.from('profiles').select('avatar_url').eq('id',user.id).maybeSingle();if(!avatarResult.error)profileAvatarUrl=avatarResult.data?.avatar_url||profileAvatarUrl;}catch(_){}
+    const name=p?.full_name||user.user_metadata?.full_name||user.user_metadata?.name||'Pelanggan DAPUR HYRA';
     const phone=p?.phone||user.user_metadata?.phone||'';
-    setText('profileDisplayName',name);setText('profileDisplayPhone',phone);
+    setText('profileDisplayName',name);if(phone){setText('profileDisplayPhone',phone);$('profileDisplayPhone').hidden=false;}else{$('profileDisplayPhone').hidden=true;}
     $('profileStatus').textContent=p?.role==='admin'?'ADMINISTRATOR':'PELANGGAN AKTIF';
     $('editFullName').value=name;$('editPhone').value=phone;
-    showAvatar(p?.avatar_url||user.user_metadata?.avatar_url,name);
+    showAvatar(profileAvatarUrl,name);
     $('profileEditForm').addEventListener('submit',async e=>{
       e.preventDefault();const btn=$('saveProfileBtn');btn.disabled=true;$('profileMessage').textContent='Menyimpan profil…';
       try{
@@ -79,7 +104,7 @@
        if(updateError)throw updateError;
        const {error:metaError}=await db.auth.updateUser({data:{full_name,phone:phoneValue}});
        if(metaError)throw metaError;
-       setText('profileDisplayName',full_name);setText('profileDisplayPhone',phoneValue);showAvatar(user.user_metadata?.avatar_url,full_name);
+       setText('profileDisplayName',full_name);setText('profileDisplayPhone',phoneValue);$('profileDisplayPhone').hidden=false;showAvatar(profileAvatarUrl,full_name);
        $('profileMessage').textContent='Profil berhasil diperbarui.';
       }catch(err){$('profileMessage').textContent=err.message||'Gagal menyimpan profil.';}
       finally{btn.disabled=false;}
@@ -91,7 +116,7 @@
       $('profileMessage').textContent='Mengunggah foto…';
       try{
        const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-       const path=user.id+'/'+Date.now()+'.'+ext;
+       const path='customer-avatars/'+user.id+'/'+Date.now()+'.'+ext;
        const bucket=db.storage.from('hyrastore-images');
        const {error:uploadError}=await bucket.upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
        if(uploadError){
@@ -106,7 +131,7 @@
        if(metaError)throw metaError;
        const {error:profileError}=await db.from('profiles').update({avatar_url:avatarUrl}).eq('id',user.id);
        if(profileError && !/avatar_url/i.test(profileError.message||''))console.warn('URL foto tidak tersimpan ke profiles:',profileError.message);
-       showAvatar(avatarUrl,$('editFullName').value);$('profileMessage').textContent='Foto profil berhasil diunggah dan disimpan.';
+       profileAvatarUrl=avatarUrl;showAvatar(avatarUrl,$('editFullName').value);$('profileMessage').textContent='Foto profil berhasil diunggah dan disimpan.';
       }catch(err){$('profileMessage').textContent='Foto gagal diunggah: '+(err.message||'Periksa bucket hyrastore-images.');}
     });
     $('profileLogout').addEventListener('click',async()=>{
@@ -115,16 +140,18 @@
       location.href='profile.html';
     });
   }else{
-    $('profileStatus').textContent='BELUM LOGIN';showAvatar('', 'HYRASTORE');
+    window.__hyraProfileLoggedIn=false;$('avatarEditControl').hidden=true;$('profileDisplayPhone').hidden=true;
+    $('profileStatus').textContent='BELUM LOGIN';showAvatar('', 'DAPUR HYRA');loginPanel.hidden=true;editPanel.hidden=true;storePanel.hidden=true;menu.hidden=false;
   }
-  const {data:settings,error:settingsError}=await db.from('store_settings').select('setting_key,setting_value').in('setting_key',['store_profile','store_whatsapp']).eq('is_public',true);
-  if(!settingsError){
+  const {data:settings,error:settingsError}=await db.from('store_settings').select('setting_key,setting_value').in('setting_key',['store_profile','store_whatsapp']);
+  if(settingsError){throw new Error('Data profil toko gagal dibaca dari database: '+settingsError.message);}
+  {
    const rows=Object.fromEntries((settings||[]).map(x=>[x.setting_key,x.setting_value]));const s=rows.store_profile||{};
-   setText('storeTitle',s.store_name||'HYRASTORE');setText('storeGreeting',s.greeting||'Selamat datang di HYRASTORE.');
+   setText('storeTitle',s.store_name||'HYRASTORE');setText('storeContactHeading','Hubungi '+(s.store_name||'HYRASTORE'));setText('storeGreeting',s.greeting||'Selamat datang di HYRASTORE.');
    setText('aboutHeading',s.about_heading||'Tentang HYRASTORE');setText('aboutText',s.about_text||'Kami menyediakan pilihan produk berkualitas untuk kebutuhan sehari-hari. Terima kasih telah berbelanja di HYRASTORE.');
    setText('serviceText',s.service_text||'Jika ada pertanyaan mengenai produk atau pesanan, silakan hubungi kami.');
    const wa=String(rows.store_whatsapp?.phone||'').replace(/\\D/g,'');if(wa){$('waDisplay').textContent='+'+wa;$('waLink').href='https://wa.me/'+wa;$('waLink').hidden=false;}
   }
- }catch(err){console.error('Profil HYRASTORE:',err);$('profileStatus').textContent='Profil belum dapat dimuat';$('profileMessage').textContent=err.message||'Terjadi kesalahan memuat profil.';}
+ }catch(err){console.error('Profil HYRASTORE:',err);if($('profileStatus'))$('profileStatus').textContent='Profil belum dapat dimuat';if($('profileMessage'))$('profileMessage').textContent=err.message||'Terjadi kesalahan memuat profil.';}
 })();
 </script></body></html>
