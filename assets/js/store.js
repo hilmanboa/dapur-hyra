@@ -141,7 +141,6 @@ function detail(){
   });
  }
  function applyVariant(){
-<<<<<<< HEAD
   // Stok pada halaman detail utama menampilkan total stok seluruh varian.
   // Di panel pilihan varian, stok tetap menampilkan stok varian/ukuran terpilih.
   const totalVariantStock=variants.length
@@ -187,29 +186,12 @@ function detail(){
   }else{
    renderVariants();renderSizes([]);
   }
-=======
-  if(selected){priceEl.textContent=money(selected.price);stockEl.textContent=`Stok tersedia: ${selected.stock}`;if($('#detailOld'))$('#detailOld').textContent='';}
-  else{
-   const rows=chosenVariantName?variants.filter(v=>v.name===chosenVariantName):[];
-   const first=rows[0];
-   priceEl.textContent=money(first?.price??p.price);
-   stockEl.textContent=`Stok tersedia: ${first?.stock??p.stock}`;
-  }
-  if($('#sheetProductPrice'))$('#sheetProductPrice').textContent=priceEl.textContent;
-  if($('#sheetProductStock'))$('#sheetProductStock').textContent=stockEl.textContent;
-  updateSheetVariant(selected?[selected]:(chosenVariantName?variants.filter(v=>v.name===chosenVariantName):[]));
-  qty=Math.min(qty,Math.max(1,Number(selected?.stock??p.stock)));$('#detailQty').textContent=qty;
- }
- if(variants.length){
-  renderVariants();renderSizes([]);
->>>>>>> 4dde8690d6996e9ae2431f7b936a3ae08ec9e215
  }else{
   variantHost.innerHTML='<span class="hyra-no-variants">Produk standar tanpa varian.</span>';
   sizeHost.innerHTML='<span class="hyra-no-variants">Ukuran standar.</span>';
   selected=null;
  }
  showGallery();applyVariant();
-<<<<<<< HEAD
  const currentQtyLimit=()=>selected
   ? Math.max(0,stockOf(selected))
   : (chosenVariantName
@@ -224,10 +206,6 @@ function detail(){
  };
  $('#qtyMinus').onclick=()=>{qty=Math.max(1,qty-1);syncQty();};
  $('#qtyPlus').onclick=()=>{const limit=currentQtyLimit();if(limit>0)qty=Math.min(limit,Math.max(1,qty)+1);syncQty();};
-=======
- $('#qtyMinus').onclick=()=>{$('#detailQty').textContent=qty=Math.max(1,qty-1)};
- $('#qtyPlus').onclick=()=>{$('#detailQty').textContent=qty=Math.min(Number(selected?.stock??p.stock),qty+1)};
->>>>>>> 4dde8690d6996e9ae2431f7b936a3ae08ec9e215
  const sheet=$('#variantSheet'),openSheet=()=>{sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('hyra-sheet-open');};
  const closeSheet=()=>{sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('hyra-sheet-open');};
  $('#openCartOptions').onclick=()=>{ $('#detailAdd').dataset.mode='cart';openSheet();};
@@ -396,7 +374,12 @@ async function ordersPage(){
 }
 
 document.addEventListener('DOMContentLoaded',async()=>{
- if(db){const {data:{user}}=await db.auth.getUser();setCartOwner(user?.id||null);}else setCartOwner(null);
+ // Katalog tidak perlu menunggu pemeriksaan sesi login selesai.
+ if(db){
+  db.auth.getUser()
+   .then(({data:{user}})=>setCartOwner(user?.id||null))
+   .catch(e=>console.warn('HYRA auth session:',e.message));
+ }else setCartOwner(null);
  count();
  $('#search')?.addEventListener('input',cards);
  $('#sort')?.addEventListener('change',cards);
