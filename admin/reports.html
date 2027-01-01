@@ -1,0 +1,56 @@
+<!doctype html><html lang="id"><head><meta name="theme-color" content="#147d69"><meta name="application-name" content="DAPUR HYRA"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="../assets/images/icon-192.png"><link rel="apple-touch-icon" href="../assets/images/icon-192.png"><script defer src="../pwa-register.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan penjualan · HYRASTORE Admin</title><link rel="stylesheet" href="../assets/css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/js/supabase-config.js"></script><script src="../assets/js/supabase-client.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+.report-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:18px 0}.report-tabs{display:flex;gap:8px;padding:6px;background:#edf3ed;border-radius:14px;width:max-content;max-width:100%;margin:18px 0}.report-tabs button{border:0;border-radius:10px;padding:11px 16px;background:transparent;color:#52665c;font:inherit;cursor:pointer}.report-tabs button.active{background:#147d69;color:white;box-shadow:0 4px 12px #147d6922}.report-filter{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.report-filter label{display:grid;gap:5px;font-size:12px;color:#718078}.report-filter input{padding:10px 12px;border:1px solid #dce5dc;border-radius:10px;background:white;color:#26352f}.report-table-wrap{overflow:auto;width:100%}.report-table{width:100%;border-collapse:collapse;min-width:620px}.report-table th,.report-table td{padding:13px 12px;text-align:left;border-bottom:1px solid #e8ede6;font-size:13px}.report-table th{color:#718078;font-weight:600;background:#f8faf5}.report-table td.num,.report-table th.num{text-align:right;white-space:nowrap}.report-status{display:inline-block;border-radius:20px;padding:5px 9px;background:#edf3ed;color:#52665c;font-size:11px}.report-status.completed,.report-status.paid{background:#e1f4e9;color:#18764d}.report-status.cancelled{background:#fae8e5;color:#a64c42}.report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.report-kpi{padding:15px;border:1px solid #e7ebe3;border-radius:13px;background:#fff}.report-kpi small{display:block;color:#718078}.report-kpi strong{display:block;margin-top:7px;font-size:19px;color:#203a30}.report-export{border:1px solid #147d69;border-radius:10px;padding:10px 14px;background:#fff;color:#147d69;font:inherit;cursor:pointer}.report-export.primary{background:#147d69;color:#fff}.report-export:disabled{opacity:.5}.report-empty{text-align:center;padding:30px;color:#87938b}.report-print-head{display:none}@media(max-width:600px){.report-summary{grid-template-columns:1fr 1fr}.report-kpi:last-child{grid-column:1/-1}.report-tabs{width:100%}.report-tabs button{flex:1;padding:10px 8px;font-size:13px}}
+
+/* Laporan responsif: semua kolom terlihat tanpa geser horizontal */
+#reportCapture{overflow:hidden}
+.report-table-wrap{overflow:visible!important}
+.report-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.report-table th,.report-table td{padding:10px 6px;font-size:clamp(9px,2.65vw,12px);line-height:1.35;overflow-wrap:anywhere;vertical-align:top}
+.report-table th{font-size:clamp(8px,2.35vw,10px);letter-spacing:-.15px}
+.report-table th:nth-child(1),.report-table td:nth-child(1){width:17%}
+.report-table th:nth-child(2),.report-table td:nth-child(2){width:22%}
+.report-table th:nth-child(3),.report-table td:nth-child(3){width:13%}
+.report-table th:nth-child(4),.report-table td:nth-child(4){width:10%}
+.report-table th:nth-child(5),.report-table td:nth-child(5){width:20%}
+.report-table th:nth-child(6),.report-table td:nth-child(6){width:18%}
+.report-table td.num,.report-table th.num{text-align:center;white-space:normal}
+.report-status{font-size:9px;padding:4px 5px;white-space:normal;line-height:1.2}
+.report-product-lines{display:grid;gap:4px}
+.report-product-lines span{display:block}
+.report-table.report-category-pivot{min-width:0!important;table-layout:fixed}
+.report-table.report-category-pivot th:nth-child(1),.report-table.report-category-pivot td:nth-child(1){width:16%}
+.report-table.report-category-pivot th:nth-child(2),.report-table.report-category-pivot td:nth-child(2){width:22%}
+.report-table.report-category-pivot th:nth-child(n+3):nth-last-child(n+3),.report-table.report-category-pivot td:nth-child(n+3):nth-last-child(n+3){width:auto;text-align:center}
+.report-table.report-category-pivot th:nth-last-child(2),.report-table.report-category-pivot td:nth-last-child(2){width:19%;text-align:right}
+.report-table.report-category-pivot th:last-child,.report-table.report-category-pivot td:last-child{width:15%}
+.report-buyer-cell{font-weight:650}
+@media(max-width:600px){
+ .report-summary{gap:7px}
+ .report-kpi{padding:11px}
+ .report-kpi small{font-size:11px}
+ .report-kpi strong{font-size:16px}
+ .report-table th,.report-table td{padding:9px 4px;font-size:10px}
+ .report-status{font-size:8px;padding:3px 4px}
+}
+
+/* V18: urutan ukuran global dan nama pembeli yang membungkus rapi */
+.report-table th:nth-child(1),.report-table td:nth-child(1){width:20%}
+.report-table th:nth-child(2),.report-table td:nth-child(2){width:23%}
+.report-table th:nth-child(3),.report-table td:nth-child(3){width:12%}
+.report-table th:nth-child(4),.report-table td:nth-child(4){width:9%}
+.report-table th:nth-child(5),.report-table td:nth-child(5){width:18%}
+.report-table th:nth-child(6),.report-table td:nth-child(6){width:18%}
+.report-table td.report-buyer-cell{white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto;min-width:0}
+.report-table td{overflow-wrap:anywhere}
+.report-table td .report-product-lines{min-width:0;overflow-wrap:anywhere}
+</style></head><body class="admin-shell" data-admin="reports">
+<aside class="admin-sidebar"><a class="logo" href="../index.html"><img class="logo-mark" src="../assets/images/dapur-hyra-mascot.png" alt="Dapur Hyra"><span>HYRASTORE<small>PANEL ADMIN</small></span></a><div class="side-label">RUANG KERJA</div><nav class="side-nav"><a href="dashboard.html"><span class="side-icon">▦</span>Ringkasan</a><a href="products.html"><span class="side-icon">◇</span>Produk</a><a href="orders.html"><span class="side-icon">▤</span>Pesanan</a><a href="categories.html"><span class="side-icon">⌂</span>Kategori</a><a href="customers.html"><span class="side-icon">♙</span>Pelanggan</a><a href="inventory.html"><span class="side-icon">▧</span>Stok</a><a class="active" href="reports.html"><span class="side-icon">▥</span>Laporan</a><a href="payments.html"><span class="side-icon">◈</span>Pembayaran</a><a href="banners.html"><span class="side-icon">▱</span>Banner</a><a href="settings.html"><span class="side-icon">⚙</span>Pengaturan</a></nav><div class="sidebar-bottom"><a class="side-nav" href="../index.html">↗ Lihat toko</a><p class="muted small">DATABASE CLOUD</p></div></aside>
+<main class="admin-main"><div class="mobile-admin-header"><a class="logo" href="dashboard.html"><img class="logo-mark" src="../assets/images/dapur-hyra-mascot.png" alt="Dapur Hyra"><span>HYRASTORE<small>PANEL ADMIN</small></span></a><a class="text-link" href="../index.html">Lihat toko ↗</a></div><header class="admin-top"><div><span class="eyebrow">RUANG KERJA ADMIN</span><h1>Laporan penjualan</h1><p>Rincian pembeli dan rekap penjualan berdasarkan kategori produk.</p></div><div class="admin-actions"><span class="status">● Database</span><button class="btn btn-outline" id="refreshReport" type="button">Muat ulang</button></div></header>
+<section class="panel" id="reportCapture"><div class="panel-head"><div><span class="eyebrow">LAPORAN TOKO</span><h2 id="reportTitle">Rincian penjualan</h2></div></div><div class="report-filter"><label>Dari tanggal<input type="date" id="dateFrom"></label><label>Sampai tanggal<input type="date" id="dateTo"></label><button class="btn btn-outline" id="applyFilter" type="button">Terapkan</button><button class="btn btn-outline" id="resetFilter" type="button">Semua tanggal</button></div>
+<div class="report-tabs"><button class="active" type="button" data-report-tab="detail">Rincian pembeli</button><button type="button" data-report-tab="category">Per kategori</button></div>
+<div class="report-summary"><div class="report-kpi"><small>Total pesanan</small><strong id="kpiOrders">0</strong></div><div class="report-kpi"><small>Total produk terjual</small><strong id="kpiQty">0</strong></div><div class="report-kpi"><small>Total penjualan</small><strong id="kpiRevenue">Rp0</strong></div></div>
+<div class="report-table-wrap"><table class="report-table"><thead id="reportHead"></thead><tbody id="reportRows"><tr><td class="report-empty">Memuat laporan…</td></tr></tbody></table></div><p class="muted small" id="reportFootnote">Data diambil dari pesanan yang tersimpan di Supabase.</p></section>
+<div class="report-toolbar"><button class="report-export primary" id="downloadImage" type="button">Unduh gambar</button><button class="report-export" id="downloadPdf" type="button">Unduh PDF</button></div></main>
+<nav class="admin-bottom"><a href="dashboard.html"><i>▦</i>Ringkasan</a><a href="products.html"><i>◇</i>Produk</a><a href="orders.html"><i>▤</i>Pesanan</a><a href="categories.html"><i>⌂</i>Kategori</a><a href="customers.html"><i>♙</i>Pelanggan</a></nav><div class="toast" id="toast"></div>
+<script src="../assets/js/reports-admin.js"></script><script src="../assets/js/auth.js"></script></body></html>
