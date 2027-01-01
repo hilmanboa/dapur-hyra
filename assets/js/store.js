@@ -275,8 +275,24 @@ function categories(){
  let el=$('#categoryCards');
  if(el)el.innerHTML=categoryData.map(c=>`<a class="category-row" href="index.html?cat=${encodeURIComponent(c.name)}">${c.image_url?`<img class="category-row-photo" src="${c.image_url}" alt="${c.name}">`:'<span class="category-row-photo" style="display:grid;place-items:center">🛍️</span>'}<div><b>${c.name}</b><small>${c.description||'Produk pilihan'}</small></div><i>›</i></a>`).join('')||'<p>Belum ada kategori.</p>';
  const home=$('#categoryLinks');
- if(home)home.innerHTML=categoryData.slice(0,6).map(c=>`<button data-cat="${c.name.replace(/"/g,'&quot;')}">${c.image_url?`<img class="g-cat-photo" src="${c.image_url}" alt="${c.name}">`:'🛍️'}<small>${c.name}</small></button>`).join('')||'<p>Belum ada kategori.</p>';
- home?.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{window.activeCategory=b.dataset.cat;cards();document.querySelector('#products')?.scrollIntoView({behavior:'smooth'});});
+ if(home){
+  const selected=window.activeCategory||new URLSearchParams(location.search).get('cat')||'Semua';
+  const allButton=`<button type="button" class="${selected==='Semua'?'is-active':''}" data-cat="Semua" aria-pressed="${selected==='Semua'}"><span class="g-cat-chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><small>Semua</small></button>`;
+  const categoryButtons=categoryData.map(c=>{
+   const name=String(c.name||'');
+   const active=name===selected;
+   const safeName=name.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+   const visual=c.image_url?`<img class="g-cat-photo" src="${c.image_url}" alt="" loading="lazy">`:'<span class="g-cat-chip-icon">🛍</span>';
+   return `<button type="button" data-cat="${safeName}" class="${active?'is-active':''}" aria-pressed="${active}">${visual}<small>${safeName}</small></button>`;
+  }).join('');
+  home.innerHTML=allButton+categoryButtons;
+  home.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+   window.activeCategory=b.dataset.cat;
+   home.querySelectorAll('[data-cat]').forEach(x=>{const on=x===b;x.classList.toggle('is-active',on);x.setAttribute('aria-pressed',String(on));});
+   cards();
+   document.querySelector('#products')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }
 }
 async function ordersPage(){
  const el=$('#ordersList');if(!el)return;
@@ -347,9 +363,15 @@ document.addEventListener('DOMContentLoaded',async()=>{
    success();
    await ordersPage().catch(e=>console.error('HYRA orders:',e));
    if($('#ordersList')&&!window.__hyraOrdersRefreshBound){window.__hyraOrdersRefreshBound=true;window.addEventListener('focus',()=>ordersPage().catch(console.error));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#ordersList'))ordersPage().catch(console.error);});}
-   document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
-     window.activeCategory=b.dataset.cat;cards();
-     document.querySelector('#products')?.scrollIntoView({behavior:'smooth'});
+   document.querySelectorAll('#categoryLinks [data-cat]').forEach(b=>b.onclick=()=>{
+     window.activeCategory=b.dataset.cat;
+     document.querySelectorAll('#categoryLinks [data-cat]').forEach(x=>{
+       const on=x===b;
+       x.classList.toggle('is-active',on);
+       x.setAttribute('aria-pressed',String(on));
+     });
+     cards();
+     document.querySelector('#products')?.scrollIntoView({behavior:'smooth',block:'start'});
    });
  }catch(e){console.error('HYRA startup:',e);toast('Ada bagian toko yang gagal dimuat.');}
 });

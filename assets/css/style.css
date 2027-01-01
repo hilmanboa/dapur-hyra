@@ -1239,3 +1239,99 @@ body:has(.hyra-buybar) .hyra-buybar{
     max-width:650px;
   }
 }
+
+
+/* V47 — kategori horizontal swipe, active emerald DAPUR HYRA */
+.g-cats{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:3px 2px 12px!important;
+  margin:0!important;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+}
+.g-cats::-webkit-scrollbar{display:none!important}
+.g-cats button{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:104px!important;
+  max-width:180px!important;
+  min-height:46px!important;
+  height:46px!important;
+  padding:6px 15px 6px 8px!important;
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  border:1px solid #e5e9df!important;
+  border-radius:999px!important;
+  background:#fffdf8!important;
+  color:#53685e!important;
+  box-shadow:0 3px 10px rgba(48,77,61,.045)!important;
+  white-space:nowrap!important;
+  scroll-snap-align:start;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.g-cats button:active{transform:scale(.97)}
+.g-cats .g-cat-chip-icon svg{width:17px!important;height:17px!important;display:block!important;fill:currentColor!important}
+.g-cats .g-cat-photo,
+.g-cats .g-cat-chip-icon{
+  display:grid!important;
+  place-items:center!important;
+  width:31px!important;
+  height:31px!important;
+  min-width:31px!important;
+  flex:0 0 31px!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  background:#eaf3eb!important;
+  color:#16866d!important;
+  font-size:15px!important;
+}
+.g-cats button small{
+  display:block!important;
+  width:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  color:inherit!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+  text-align:left!important;
+  overflow:visible!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.g-cats button.is-active,
+.g-cats button.active{
+  background:#159b7c!important;
+  border-color:#159b7c!important;
+  color:#fff!important;
+  box-shadow:0 5px 14px rgba(21,155,124,.2)!important;
+}
+.g-cats button.is-active .g-cat-photo,
+.g-cats button.is-active .g-cat-chip-icon,
+.g-cats button.active .g-cat-photo,
+.g-cats button.active .g-cat-chip-icon{
+  background:rgba(255,255,255,.2)!important;
+  color:#fff!important;
+}
+@media(min-width:760px){
+ .g-cats{gap:12px!important;padding-bottom:14px!important}
+ .g-cats button{min-width:112px!important}
+}
+@media(max-width:390px){
+ .g-cats{gap:8px!important}
+ .g-cats button{min-width:96px!important;height:43px!important;padding:5px 12px 5px 7px!important}
+ .g-cats .g-cat-photo,.g-cats .g-cat-chip-icon{width:29px!important;height:29px!important;min-width:29px!important;flex-basis:29px!important}
+ .g-cats button small{font-size:11px!important}
+}
