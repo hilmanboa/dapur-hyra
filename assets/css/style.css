@@ -1219,3 +1219,23 @@ body.hyra-notification-open{overflow:hidden}
 .hyra-menu-symbol svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* Avatar upload control is only visible to authenticated customers. */
 .hyra-avatar-edit[hidden]{display:none!important}
+
+
+/* V46 — pusatkan bar aksi detail produk pada semua ukuran layar.
+   Hanya mengatur posisi dan lebar; fungsi tombol tidak diubah. */
+body:has(.hyra-buybar) .hyra-buybar{
+  position:fixed;
+  left:50%;
+  right:auto;
+  width:min(650px, calc(100% - 32px));
+  max-width:650px;
+  margin:0;
+  transform:translateX(-50%);
+  box-sizing:border-box;
+}
+@media (max-width:699px){
+  body:has(.hyra-buybar) .hyra-buybar{
+    width:calc(100% - 32px);
+    max-width:650px;
+  }
+}

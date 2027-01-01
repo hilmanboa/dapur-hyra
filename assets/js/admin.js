@@ -149,7 +149,23 @@ function bindImagePreview(inputId,prefix,removeId){
  });
  remove?.addEventListener('click',()=>{input.value='';input.dataset.currentUrl='';setPreview(prefix,'');});
 }
-document.addEventListener('DOMContentLoaded',async()=>{if(!db)return;try{await load();}catch(e){toast('Gagal memuat: '+e.message);console.error(e);}
+async function applyAdminStoreName(){
+ try{
+  const {data,error}=await db.from('store_settings').select('setting_value').eq('setting_key','store_profile').maybeSingle();
+  if(error)throw error;
+  const name=String(data?.setting_value?.store_name||'').trim();
+  if(!name)return;
+  document.querySelectorAll('.admin-sidebar .logo span,.mobile-admin-header .logo span').forEach(el=>{
+   const small=el.querySelector('small');
+   el.textContent=name;
+   if(small)el.appendChild(small);
+  });
+  document.querySelectorAll('.admin-top p').forEach(el=>{
+   el.textContent=el.textContent.replace(/HYRASTORE/g,name);
+  });
+ }catch(err){console.warn('Nama toko admin belum dapat dimuat:',err);}
+}
+document.addEventListener('DOMContentLoaded',async()=>{if(!db)return;try{await Promise.all([load(),applyAdminStoreName()]);}catch(e){toast('Gagal memuat: '+e.message);console.error(e);}
 bindImagePreview('catImageFile','catImage','catImageRemove');bindImagePreview('pImage','pImage','pImageRemove');
 
 $('#addCategory')?.addEventListener('click',()=>{$('#categoryForm').reset();$('#catId').value='';$('#catImageFile').value='';$('#catImageFile').dataset.currentUrl='';setPreview('catImage','');$('#catSort').value=String(categories.length+1);$('#catActive').checked=true;$('#categoryModalTitle').textContent='Tambah kategori';$('#categoryFormStatus').textContent='';$('#categoryModal').classList.remove('hidden');});
